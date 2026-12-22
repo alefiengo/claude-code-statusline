@@ -51,7 +51,8 @@ if ! command -v jq >/dev/null; then
   fail "jq is required. Install it first, for example:
   macOS:          brew install jq
   Debian/Ubuntu:  sudo apt install jq
-  Fedora:         sudo dnf install jq"
+  Fedora:         sudo dnf install jq
+  Windows:        winget install jqlang.jq (then open a new terminal)"
 fi
 command -v git >/dev/null || info "git not found: the git segment will stay hidden."
 

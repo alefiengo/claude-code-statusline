@@ -49,13 +49,16 @@ There is no CI on this repository, so this check is up to you and to the reviewe
 
 - **Dependencies**: only `bash`, `jq`, `git` and `date`. Anything else needs a strong reason, discussed in an
   issue first.
-- **Missing data**: a segment prints nothing when Claude Code does not send its data. Many fields depend on
+- **Missing data**: a segment adds nothing when Claude Code does not send its data. Many fields depend on
   the plan, the Claude Code version or the moment in the session.
 - **Numbers**: round decimals in the `jq` block at the top of the script, not in the shell. Shell
   arithmetic is integer only, and `printf '%.0f'` fails in locales that use a comma as decimal separator.
-- **Dates**: format them with `fmt_time`, which works with both GNU and BSD `date` and keeps month names
+- **Dates**: format them with `fmt_time`, which works on bash 3.2 with GNU or BSD `date` and keeps month names
   in English.
-- **Speed**: Claude Code runs the script on every update. Avoid network calls and slow commands.
+- **Speed**: Claude Code runs the script on every update. Avoid network calls and slow commands. Avoid `$(...)`
+  too: each one starts a process, which costs around 50 ms on Windows. Add text with `paint` and return values
+  in `REPLY`.
+- **bash 3.2**: macOS ships it, so newer features need a fallback.
 - **Portability**: if you can, test on both Linux and macOS, and say in the pull request where you tested.
 
 ## Pull requests
