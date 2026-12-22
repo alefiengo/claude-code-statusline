@@ -19,6 +19,10 @@ else
   SCRIPT_URL="$RELEASES/download/$VERSION/statusline.sh"
 fi
 CONFIG_DIR="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
+# On Windows the variable may hold C:\dir, whose backslashes bash would drop from the command.
+case "$CONFIG_DIR" in
+  [A-Za-z]:*) command -v cygpath >/dev/null && CONFIG_DIR=$(cygpath -u "$CONFIG_DIR") ;;
+esac
 SCRIPT="$CONFIG_DIR/statusline.sh"
 SETTINGS="$CONFIG_DIR/settings.json"
 STAMP=$(date +%Y%m%d-%H%M%S)
@@ -62,13 +66,22 @@ mkdir -p "$CONFIG_DIR"
 if [ "$CONFIG_DIR" = "$HOME/.claude" ]; then
   COMMAND='bash ~/.claude/statusline.sh'
 else
-  COMMAND="bash $SCRIPT"
+  # Quote the path, in case it has spaces or other special characters.
+  case "$SCRIPT" in
+    *[!A-Za-z0-9_./-]*)
+      quote="'\\''"
+      escaped=${SCRIPT//\'/$quote}
+      COMMAND="bash '$escaped'"
+      ;;
+    *) COMMAND="bash $SCRIPT" ;;
+  esac
 fi
 
 # Check settings.json before changing anything, so an invalid file stops the install cleanly.
+# jq reads it from stdin because Git Bash does not translate every path for Windows programs.
 if [ -f "$SETTINGS" ]; then
-  jq empty "$SETTINGS" 2>/dev/null || fail "$SETTINGS is not valid JSON. Fix it and run the installer again."
-  current=$(jq -r '.statusLine.command // empty' "$SETTINGS")
+  jq empty <"$SETTINGS" 2>/dev/null || fail "$SETTINGS is not valid JSON. Fix it and run the installer again."
+  current=$(jq -r '.statusLine.command // empty' <"$SETTINGS")
   if [ -n "$current" ] && [ "$current" != "$COMMAND" ]; then
     echo "A status line is already configured: $current"
     confirm "Replace it?" || { echo "Nothing changed."; exit 0; }
@@ -79,7 +92,8 @@ fi
 tmp=$(mktemp)
 trap 'rm -f "$tmp"' EXIT
 curl -fsSL "$SCRIPT_URL" -o "$tmp" || fail "Could not download statusline.sh from the $VERSION release."
-head -1 "$tmp" | grep -q '^#!/usr/bin/env bash' || fail "The downloaded file is not the expected script."
+IFS= read -r first_line <"$tmp" || true
+[ "$first_line" = '#!/usr/bin/env bash' ] || fail "The downloaded file is not the expected script."
 
 if [ -e "$SCRIPT" ] || [ -L "$SCRIPT" ]; then
   if [ ! -L "$SCRIPT" ] && cmp -s "$tmp" "$SCRIPT"; then
@@ -99,12 +113,12 @@ fi
 # Settings: merge the statusLine block, keeping the rest of the file.
 block=$(jq -n --arg cmd "$COMMAND" '{type: "command", command: $cmd, refreshInterval: 60}')
 if [ -f "$SETTINGS" ]; then
-  if [ "$(jq -c '.statusLine' "$SETTINGS")" = "$(jq -c . <<<"$block")" ]; then
+  if [ "$(jq -c '.statusLine' <"$SETTINGS")" = "$(jq -c . <<<"$block")" ]; then
     info "settings.json is already configured."
   else
     cp -p "$SETTINGS" "$SETTINGS.bak-$STAMP"
     info "Backed up settings.json to $SETTINGS.bak-$STAMP"
-    jq --argjson block "$block" '.statusLine = $block' "$SETTINGS" >"$tmp"
+    jq --argjson block "$block" '.statusLine = $block' <"$SETTINGS" >"$tmp"
     # Writing through cat keeps the file's permissions and any symlink pointing to it.
     cat "$tmp" >"$SETTINGS"
     info "Added statusLine to $SETTINGS"

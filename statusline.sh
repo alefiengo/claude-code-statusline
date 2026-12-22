@@ -6,6 +6,9 @@
 # Each $(...) starts a process, which costs around 50 ms on Windows. That is why the functions below
 # hand their result over in a variable (`out` for segment text, REPLY for helpers) instead of printing it.
 
+# Segments are called by name from LINE1 and LINE2, which ShellCheck cannot follow.
+# shellcheck disable=SC2329
+
 cwd='' model='' effort='' lines_added=0 lines_removed=0 ctx='' h5='' h5_reset='' d7='' d7_reset=''
 session='' duration_ms='' cache_warm='' cache_expires=''
 spend='' spend_reset='' spend_used='' spend_limit=''

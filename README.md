@@ -33,7 +33,7 @@ provide is hidden, and the second line disappears entirely when it is empty.
 ## Requirements
 
 - `bash`
-- `jq`
+- `jq` (on Windows, `winget install jqlang.jq` and then open a new terminal)
 - `git` 2.11 or later (optional, only for the Git segment)
 - GNU or BSD `date`
 
@@ -46,6 +46,8 @@ status line when Git for Windows is installed.
 ```sh
 curl -fsSL https://raw.githubusercontent.com/alefiengo/claude-code-statusline/main/install.sh | bash
 ```
+
+On Windows, run it from Git Bash. In PowerShell, `bash` may start WSL instead.
 
 The installer:
 
