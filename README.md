@@ -34,11 +34,12 @@ provide is hidden, and the second line disappears entirely when it is empty.
 
 - `bash`
 - `jq`
-- `git` (optional, only for the Git segment)
+- `git` 2.11 or later (optional, only for the Git segment)
 - GNU or BSD `date`
 
 Tested on Linux (WSL2). macOS should work, since the script supports BSD `date`, but it has not been
-tested yet; reports are welcome. On Windows, use it from WSL.
+tested yet; reports are welcome. On Windows it also works from Git Bash, which Claude Code uses to run the
+status line when Git for Windows is installed.
 
 ## Installation
 
@@ -92,8 +93,8 @@ Restart Claude Code when it finishes. To read the installer before running it, d
   Values are ANSI SGR codes (`1;34`, `38;5;141`, ...).
 - **Order and layout**: reorder or remove entries in the `LINE1` and `LINE2` arrays at the end of the
   script.
-- **New segments**: write a function `seg_<name>` that prints its text, or nothing when it does not apply,
-  and add it to `LINE1` or `LINE2`. Separators are inserted automatically.
+- **New segments**: write a function `seg_<name>` that adds its text with `paint`, or nothing when it does
+  not apply, and add it to `LINE1` or `LINE2`. Separators are inserted automatically.
 
   ```bash
   seg_hello() { paint '1;35' 'hello'; }
